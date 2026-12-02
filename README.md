@@ -1,6 +1,10 @@
 # API de Tarefas
 
+<<<<<<< HEAD
 **Aluno(a):** _(preencher)_
+=======
+**Aluno(a):** _(vitor Campos)_
+>>>>>>> 06207be0a03751c1e745d41ed71eb9c67fca379b
 
 API de gestão de tarefas feita com Node.js, Express e MySQL, no padrão MVC.
 

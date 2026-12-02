@@ -1,4 +1,5 @@
 const { db } = require("../config/db");
+<<<<<<< HEAD
 
 async function listarCategorias() {
   const [linhas] = await db.query("SELECT * FROM categorias");
@@ -43,4 +44,34 @@ module.exports = {
   criarCategoria,
   atualizarCategoria,
   deletarCategoria,
+=======
+async function listarCategorias() {
+const [linhas] = await db.query("SELECT * FROM categorias");
+return linhas;
+}
+async function buscarCategoriaPorId(id) {
+const [linhas] = await db.query("SELECT * FROM categorias WHERE id = ?", [id]);
+return linhas[0];
+}
+function validarCategoria(dados) {
+if (!dados || !dados.nome) return "O nome e obrigatorio";
+return null;
+}
+async function criarCategoria(dados) {
+const [resultado] = await db.query("INSERT INTO categorias (nome) VALUES (?)", [
+dados._nome,
+]);
+return await buscarCategoriaPorId(resultado.insertId);
+}
+async function deletarCategoria(id) {
+const [resultado] = await db.query("DELETE FROM categorias WHERE id = ?", [id]);
+return resultado.affectedRows > 0;
+}
+module.exports = {
+validarCategoria,
+listarCategorias,
+buscarCategoriaPorId,
+criarCategoria,
+deletarCategoria,
+>>>>>>> 06207be0a03751c1e745d41ed71eb9c67fca379b
 };
