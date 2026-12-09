@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 function tratarErros(err, req, res, next) {
   console.log("ERRO:", err.code, err.message);
 
@@ -13,20 +12,22 @@ function tratarErros(err, req, res, next) {
   }
 
   if (err.code === "ER_ROW_IS_REFERENCED_2") {
-    res.status(409).json({ erro: "A categoria tem tarefas e nao pode ser apagada" });
+    res
+      .status(409)
+      .json({ erro: "A categoria tem tarefas e nao pode ser apagada" });
     return;
   }
-=======
-// Recebe qualquer erro que aconteceu numa rota e escolhe o status certo.
-// O codigo do erro aparece no terminal: e por ele que o "if" decide.
 
-function tratarErros(err, req, res, next) {
-  console.log("ERRO:", err.code, err.message);
+  // Recebe qualquer erro que aconteceu numa rota e escolhe o status certo.
+  // O codigo do erro aparece no terminal: e por ele que o "if" decide.
 
-  // Sprint 2: os "if" dos erros do banco entram aqui, ANTES do 500.
->>>>>>> 06207be0a03751c1e745d41ed71eb9c67fca379b
+  function tratarErros(err, req, res, next) {
+    console.log("ERRO:", err.code, err.message);
 
-  res.status(500).json({ erro: "Erro interno no servidor" });
+    // Sprint 2: os "if" dos erros do banco entram aqui, ANTES do 500.
+
+    res.status(500).json({ erro: "Erro interno no servidor" });
+  }
 }
 
 module.exports = tratarErros;

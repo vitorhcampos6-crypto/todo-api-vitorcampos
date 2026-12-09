@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 DROP DATABASE IF EXISTS todo;
 CREATE DATABASE todo;
 USE todo;
@@ -52,5 +51,5 @@ INSERT INTO tarefas (titulo, prioridade, status, categoria_id) VALUES
 ('Estudar para a prova de PBE', 'alta', 'fazendo', 1),
 ('Lavar a louça', 'media', 'feita', 3),
 ('Arrumar o quarto', 'baixa', 'a_fazer', 2);
->>>>>>> 06207be0a03751c1e745d41ed71eb9c67fca379b
+
 

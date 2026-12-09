@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 const categoriaService = require("../services/CategoriaService");
 
 async function listar(req, res) {
@@ -35,7 +34,7 @@ async function atualizar(req, res) {
 
   const categoriaAtualizada = await categoriaService.atualizarCategoria(
     req.params.id,
-    req.body
+    req.body,
   );
   if (!categoriaAtualizada) {
     res.status(404).json({ erro: "Categoria nao encontrada" });
@@ -60,11 +59,3 @@ module.exports = {
   atualizar,
   deletar,
 };
-=======
-async function listar(req, res) {
-  const tarefas = await tarefaService.listarTarefas(req.query);
-  res.status(200).json(tarefas);
-}
-
-    
->>>>>>> 06207be0a03751c1e745d41ed71eb9c67fca379b
