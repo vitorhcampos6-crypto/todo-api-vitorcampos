@@ -6,8 +6,23 @@ const { db } = require("../config/db");
 const PRIORIDADES = ["baixa", "media", "alta"];
 const STATUS = ["a_fazer", "fazendo", "feita"];
 
-async function listarTarefas(filtros) {
-  const [linhas] = await db.query("SELECT * FROM tarefas");
+async function verificarCategoriaExiste(categoriaId) {
+  if (categoriaId === undefined || categoriaId === null || categoriaId === "") {
+    return true;
+  }
+  const [categorias] = await db.query(
+    "SELECT id FROM categorias WHERE id = ?",
+    [categoriaId],
+  );
+  return categorias.length > 0;
+}
+
+async function listarTarefas(filtros = {}) {
+  const [linhas] = await db.query(
+    `SELECT t.*, c.nome AS categoria
+     FROM tarefas t
+     LEFT JOIN categorias c ON t.categoria_id = c.id`,
+  );
   let resultado = linhas;
   if (filtros.status) {
     resultado = resultado.filter((tarefa) => tarefa.status === filtros.status);
@@ -17,27 +32,54 @@ async function listarTarefas(filtros) {
       (tarefa) => tarefa.prioridade === filtros.prioridade,
     );
   }
+  if (filtros.categoria_id) {
+    resultado = resultado.filter(
+      (tarefa) => String(tarefa.categoria_id) === String(filtros.categoria_id),
+    );
+  }
 
   return resultado;
 }
 
 async function buscarTarefaPorId(id) {
-  const [linhas] = await db.query("SELECT * FROM tarefas WHERE id = ?", [id]);
+  const [linhas] = await db.query(
+    `SELECT t.*, c.nome AS categoria
+     FROM tarefas t
+     LEFT JOIN categorias c ON t.categoria_id = c.id
+     WHERE t.id = ?`,
+    [id],
+  );
   return linhas[0];
 }
 
 async function criarTarefa(dados) {
+  const categoriaValida = await verificarCategoriaExiste(dados.categoria_id);
+  if (!categoriaValida) {
+    return { erroStatus: 400, erro: "Categoria nao encontrada" };
+  }
+
+  const categoriaId = dados.categoria_id || null;
   const [resultado] = await db.query(
-    "INSERT INTO tarefas (titulo, prioridade, status) VALUES (?, ?, ?)",
-    [dados.titulo, dados.prioridade, dados.status],
+    "INSERT INTO tarefas (titulo, prioridade, status, categoria_id) VALUES (?, ?, ?, ?)",
+    [dados.titulo, dados.prioridade, dados.status, categoriaId],
   );
   return await buscarTarefaPorId(resultado.insertId);
 }
 
 async function atualizarTarefa(id, dados) {
+  if (dados.categoria_id !== undefined) {
+    const categoriaValida = await verificarCategoriaExiste(dados.categoria_id);
+    if (!categoriaValida) {
+      return { erroStatus: 400, erro: "Categoria nao encontrada" };
+    }
+  }
+
+  const categoriaId =
+    dados.categoria_id !== undefined ? dados.categoria_id || null : null;
+
   const [resultado] = await db.query(
-    "UPDATE tarefas SET titulo = ?, prioridade = ?, status = ? WHERE id = ?",
-    [dados.titulo, dados.prioridade, dados.status, id],
+    "UPDATE tarefas SET titulo = ?, prioridade = ?, status = ?, categoria_id = ? WHERE id = ?",
+    [dados.titulo, dados.prioridade, dados.status, categoriaId, id],
   );
   if (resultado.affectedRows === 0) return null;
   return await buscarTarefaPorId(id);
@@ -49,6 +91,7 @@ async function atualizarParcialTarefa(id, dados) {
   if (dados.titulo !== undefined) tarefa.titulo = dados.titulo;
   if (dados.prioridade !== undefined) tarefa.prioridade = dados.prioridade;
   if (dados.status !== undefined) tarefa.status = dados.status;
+  if (dados.categoria_id !== undefined) tarefa.categoria_id = dados.categoria_id;
   return await atualizarTarefa(id, tarefa);
 }
 

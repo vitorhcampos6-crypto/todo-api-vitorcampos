@@ -49,6 +49,12 @@ async function deletar(req, res) {
     res.status(404).json({ erro: "Categoria nao encontrada" });
     return;
   }
+  if (apagou === "CONFLITO") {
+    res
+      .status(409)
+      .json({ erro: "Nao e possivel excluir categoria com tarefas vinculadas" });
+    return;
+  }
   res.status(204).send();
 }
 

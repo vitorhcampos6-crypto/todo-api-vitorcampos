@@ -24,6 +24,11 @@ async function criar(req, res) {
   }
 
   const novaTarefa = await tarefaService.criarTarefa(req.body);
+  if (novaTarefa && novaTarefa.erroStatus) {
+    res.status(novaTarefa.erroStatus).json({ erro: novaTarefa.erro });
+    return;
+  }
+
   res.status(201).json(novaTarefa);
 }
 
@@ -39,6 +44,11 @@ async function atualizar(req, res) {
     res.status(404).json({ erro: "Tarefa nao encontrada" });
     return;
   }
+  if (tarefa.erroStatus) {
+    res.status(tarefa.erroStatus).json({ erro: tarefa.erro });
+    return;
+  }
+
   res.status(200).json(tarefa);
 }
 
@@ -57,6 +67,11 @@ async function atualizarParcial(req, res) {
     res.status(404).json({ erro: "Tarefa nao encontrada" });
     return;
   }
+  if (tarefa.erroStatus) {
+    res.status(tarefa.erroStatus).json({ erro: tarefa.erro });
+    return;
+  }
+
   res.status(200).json(tarefa);
 }
 
@@ -70,4 +85,3 @@ async function deletar(req, res) {
 }
 
 module.exports = { listar, buscarPorId, atualizar, atualizarParcial, criar, deletar };
-

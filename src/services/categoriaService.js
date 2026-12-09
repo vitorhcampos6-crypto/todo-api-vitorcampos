@@ -32,6 +32,17 @@ async function atualizarCategoria(id, dados) {
 }
 
 async function deletarCategoria(id) {
+  const categoria = await buscarCategoriaPorId(id);
+  if (!categoria) return false;
+
+  const [tarefasVinculadas] = await db.query(
+    "SELECT id FROM tarefas WHERE categoria_id = ?",
+    [id]
+  );
+  if (tarefasVinculadas.length > 0) {
+    return "CONFLITO";
+  }
+
   const [resultado] = await db.query("DELETE FROM categorias WHERE id = ?", [id]);
   return resultado.affectedRows > 0;
 }
